@@ -1,0 +1,16 @@
+# Ignore Python cache directories
+__pycache__/
+*.pyc
+
+# Ignore version control history
+.git/
+
+# Ignore local virtual environments
+.venv/
+venv/
+
+# Ignore environment variable files (may contain secrets)
+.env
+
+# Ignore tests (not needed in production image)
+tests/

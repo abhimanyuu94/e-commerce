@@ -1,0 +1,69 @@
+services:
+  # ─── Production web service ─────────────────────────────────────
+  web:
+    build: .
+    ports:
+      - "5000:5000"
+    environment:
+      - DATABASE_URL=postgresql://ecommerce:ecommerce@db:5432/ecommerce
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # ─── Dev profile (hot-reload with Flask debug mode) ─────────────
+  # Usage: docker compose --profile dev up
+  dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "5000:5000"
+    # Mount current directory so code changes trigger Flask reload
+    volumes:
+      - .:/app
+    environment:
+      - DATABASE_URL=postgresql://ecommerce:ecommerce@db:5432/ecommerce
+      - FLASK_DEBUG=1
+    depends_on:
+      db:
+        condition: service_healthy
+    profiles:
+      - dev
+
+  # ─── PostgreSQL database ────────────────────────────────────────
+  db:
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_USER=ecommerce
+      - POSTGRES_PASSWORD=ecommerce
+      - POSTGRES_DB=ecommerce
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ecommerce"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # ─── Adminer (database administration web UI) ───────────────────
+  adminer:
+    image: adminer
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db
+
+  # ─── Redis cache (optional, enabled with --profile cache) ───────
+  # Usage: docker compose --profile cache up
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    profiles:
+      - cache
+
+volumes:
+  pgdata:
