@@ -1,9 +1,11 @@
 # Python
 venv/
+.venv/
 __pycache__/
 *.pyc
 *.egg-info/
 .env
+.env.local
 
 # IDE
 .vscode/
@@ -19,9 +21,11 @@ Thumbs.db
 # Database
 *.db
 *.sqlite3
+instance/
 
 # Test results
 test-results/
+.pytest_cache/
 
 # Makefile artifacts
 *.egg
